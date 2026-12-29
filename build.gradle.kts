@@ -1,21 +1,32 @@
-name: Compilar Lix Client
-on: [push, workflow_dispatch]
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: |
-            8
-            17
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '7.6'
-      - run: gradle build --no-daemon --stacktrace
-      - uses: actions/upload-artifact@v4
-        with:
-          name: LixClient
-          path: build/libs/*.jar
+plugins {
+    java
+    id("gg.essential.loom") version "0.10.0.+"
+    id("dev.architectury.architectury-pack200") version "0.1.3"
+}
+
+group = "lix.client"
+version = "1.0"
+
+java {
+    toolchain.languageVersion.set(JavaLanguageVersion.of(8))
+}
+
+loom {
+    forge {
+        pack200Provider.set(dev.architectury.pack200.java.Pack200Adapter())
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    minecraft("com.mojang:minecraft:1.8.9")
+    mappings("de.oceanlabs.mcp:mcp_stable:22-1.8.9")
+    forge("net.minecraftforge:forge:1.8.9-11.15.1.2318-1.8.9")
+}
+
+tasks.withType<JavaCompile> {
+    options.encoding = "UTF-8"
+}
